@@ -82,7 +82,12 @@
     "**/rollup-plugin-visualizer/**/picomatch": "^2.3.2",
     "**/anymatch/**/picomatch": "^2.3.2",
     "**/microbundle/**/rollup-plugin-typescript2": "^0.37.0",
-    "**/@rollup/pluginutils/**/picomatch": "^2.3.2"
+    "**/@rollup/pluginutils/**/picomatch": "^2.3.2",
+    "**/css-select/css-what": "^8.1.0",
+    "**/css-select/domutils": "^4.1.0",
+    "**/@jest/reporters/glob": "^14.0.6",
+    "**/jest-config/glob": "^14.0.6",
+    "**/jest-runtime/glob": "^14.0.6"
   },
   "dependencies": {
     "typescript-optional": "3.0.0-alpha.3"
