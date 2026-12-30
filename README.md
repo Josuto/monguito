@@ -462,7 +462,7 @@ Adjust the path if your Jest `rootDir` is not your project root (this repository
 
 ### Alternatives
 
-- Run Jest with the `--experimental-vm-modules` flag (e.g., `node --experimental-vm-modules node_modules/jest/bin/jest.js`). This is the approach intended by Jest, but it changes how Jest loads any dependency that is published as an ES module, which may require extra configuration of your project. For instance, it breaks the setup of this repository's tests, which load the ES module-only `mongoose-unique-validator` through `ts-jest`.
+- Run Jest with the `--experimental-vm-modules` flag (e.g., `node --experimental-vm-modules node_modules/jest/bin/jest.js`). This is the approach intended by Jest, and it makes the setup file above unnecessary, but it changes how Jest loads any dependency that is published as an ES module, so whether it works depends on your project. For instance, it breaks the setup of this repository's tests, which load the ES module-only `mongoose-unique-validator` through `ts-jest`. On the other hand, it works without any extra configuration in the [NestJS example application](examples/nestjs-mongoose-book-manager), whose tests run with the flag (see the `test` script in its [`package.json`](examples/nestjs-mongoose-book-manager/package.json)) and have no setup file. Try this option first if your project does not depend on ES module-only packages that `ts-jest` has to transform.
 - Temporarily stay on a Mongoose version older than 9.10. Keep in mind that this prevents you from receiving the fixes and security patches of newer versions.
 
 # Comparison to other Alternatives
