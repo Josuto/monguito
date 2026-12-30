@@ -8,5 +8,6 @@
   "transformIgnorePatterns": ["node_modules/(?!(mongoose-unique-validator)/)"],
   "collectCoverageFrom": ["**/*.(t|j)s"],
   "coverageDirectory": "../coverage",
-  "testEnvironment": "node"
+  "testEnvironment": "node",
+  "setupFiles": ["<rootDir>/../jest.setup.cjs"]
 }
