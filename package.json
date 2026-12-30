@@ -102,7 +102,7 @@
     "jest": "^30.5.2",
     "lint-staged": "^17.7.1",
     "microbundle": "^0.15.1",
-    "mongodb-memory-server": "^11.2.0",
+    "mongodb-memory-server": "^12.1.0",
     "mongoose": "^9.14.1",
     "mongoose-unique-validator": "^6.1.1",
     "prettier": "^3.10.3",
