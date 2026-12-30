@@ -24,6 +24,7 @@
 - [Examples](#examples)
 - [Write Your Own Repository Interfaces](#write-your-own-repository-interfaces)
 - [Extra Utilities](#extra-utilities)
+- [Troubleshooting](#troubleshooting)
 - [Comparison to other Alternatives](#comparison-to-other-alternatives)
 - [Contributors](#contributors)
 
@@ -414,6 +415,55 @@ Mongoose provides the means to write transactional operations i.e., database ope
 This is a pretty cumbersome procedure to follow. `monguito` includes `runInTransaction`, a utility function that removes all this procedural boilerplate and lets you focus on defining your operations actual logic. This function receives a `callback` function implementing such logic and some transactional `options` parameter. You can use this parameter to specify a MongoDB `connection` to create a new transaction session from, or a reference to an existing transaction `session`.
 
 You may want to check the implementation of a soft deletion-based version of `deleteAll` [here](examples/nestjs-mongoose-book-manager/README.md/#book-repository) as an example of a custom transactional operation.
+
+# Troubleshooting
+
+## Tests Fail to Connect to MongoDB when Using Jest with Mongoose 9.10+
+
+If you test your `monguito`-based code with [Jest](https://jestjs.io/) against a real MongoDB server (e.g., an in-memory instance created with [`mongodb-memory-server`](https://www.npmjs.com/package/mongodb-memory-server)) and you are using Mongoose 9.10 or later, all your tests may start failing right after upgrading Mongoose. Tests that never open a database connection (e.g., those that mock your repositories) are not affected.
+
+### Symptoms
+
+Any operation that needs a connection hangs until Jest reports `Exceeded timeout of 5000 ms for a test`. The underlying error, which you may only see by logging the result of `mongoose.connect`, is:
+
+```
+MongooseServerSelectionError: Missing required sub-document 'driver' in the client metadata document
+```
+
+### Cause
+
+This is not a `monguito` problem. Mongoose 9.10 upgraded the [MongoDB Node.js driver](https://www.mongodb.com/docs/drivers/node/current/) to a version (7.6 or later) that loads part of its runtime information with a dynamic `import()`. Jest runs your code in a CommonJS sandbox that rejects dynamic imports unless Node is started with the `--experimental-vm-modules` flag. The driver swallows that rejection and sends the server an incomplete handshake, which the server refuses.
+
+### Solution
+
+Create a Jest setup file that provides the driver with the information it fails to load. It must be a CommonJS file that Jest does not transform (e.g., `jest.setup.cjs` at the root of your project):
+
+```javascript
+const os = require('node:os');
+const runtimeAdapters = require('mongodb/lib/runtime_adapters');
+
+runtimeAdapters.resolveRuntimeAdapters = async (options) => ({
+  os: options?.runtimeAdapters?.os ?? os,
+});
+```
+
+Then register it in your Jest configuration:
+
+```json
+{
+  "setupFiles": ["<rootDir>/jest.setup.cjs"]
+}
+```
+
+Adjust the path if your Jest `rootDir` is not your project root (this repository's [`jest.config.json`](jest.config.json) sets `rootDir` to `test`, hence it uses `<rootDir>/../jest.setup.cjs`). You may use this repository's [`jest.setup.cjs`](jest.setup.cjs) as a reference.
+
+> [!WARNING]
+> This workaround patches an internal module of the MongoDB driver, so it may stop working with a future driver release. Remove it once your Mongoose version no longer needs it and your tests pass without it.
+
+### Alternatives
+
+- Run Jest with the `--experimental-vm-modules` flag (e.g., `node --experimental-vm-modules node_modules/jest/bin/jest.js`). This is the approach intended by Jest, but it changes how Jest loads any dependency that is published as an ES module, which may require extra configuration of your project. For instance, it breaks the setup of this repository's tests, which load the ES module-only `mongoose-unique-validator` through `ts-jest`.
+- Temporarily stay on a Mongoose version older than 9.10. Keep in mind that this prevents you from receiving the fixes and security patches of newer versions.
 
 # Comparison to other Alternatives
 
