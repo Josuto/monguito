@@ -10,7 +10,8 @@
     "**/jest-config/glob": "^14.0.6",
     "**/jest-runtime/glob": "^14.0.6",
     "**/test-exclude/minimatch": "^11.0.8",
-    "**/glob/minimatch": "^11.0.8"
+    "**/glob/minimatch": "^11.0.8",
+    "**/@nestjs/cli/minimatch": "^11.0.25"
   },
   "scripts": {
     "prebuild": "rimraf dist",
