@@ -5,6 +5,13 @@
   "author": "Josu Martinez",
   "private": true,
   "license": "MIT",
+  "resolutions": {
+    "**/@jest/reporters/glob": "^14.0.6",
+    "**/jest-config/glob": "^14.0.6",
+    "**/jest-runtime/glob": "^14.0.6",
+    "**/test-exclude/minimatch": "^11.0.8",
+    "**/glob/minimatch": "^11.0.8"
+  },
   "scripts": {
     "prebuild": "rimraf dist",
     "build": "nest build",
